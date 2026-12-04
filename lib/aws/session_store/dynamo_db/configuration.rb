@@ -63,6 +63,9 @@ module Aws::SessionStore::DynamoDB
       dynamo_db_client: nil
     }.freeze
 
+    # @api private
+    SERIALIZERS = %i[json json_allow_marshal marshal].freeze
+
     # Provides configuration object that allows access to options defined
     # during Runtime, in the ENV, in a YAML file, and by default.
     #
@@ -115,11 +118,10 @@ module Aws::SessionStore::DynamoDB
       opts = options
       opts = env_options.merge(opts)
       opts = file_options(opts).merge(opts)
-      MEMBERS.each_pair do |opt_name, default_value|
-        opts[opt_name] = default_value unless opts.key?(opt_name)
-      end
+      opts = MEMBERS.merge(opts)
       opts = opts.merge(dynamo_db_client: default_dynamo_db_client(opts))
       opts = opts.merge(error_handler: default_error_handler(opts)) unless opts[:error_handler]
+      opts = opts.merge(serializer: normalize_serializer(opts[:serializer]))
 
       set_attributes(opts)
     end
@@ -145,6 +147,15 @@ module Aws::SessionStore::DynamoDB
 
     def default_error_handler(options)
       Aws::SessionStore::DynamoDB::Errors::DefaultHandler.new(options[:raise_errors])
+    end
+
+    # ENV and YAML provide the serializer as a String.
+    def normalize_serializer(value)
+      serializer = value.respond_to?(:to_sym) ? value.to_sym : value
+      return serializer if SERIALIZERS.include?(serializer)
+
+      raise ArgumentError,
+            "Invalid :serializer option #{value.inspect}. Valid values are: #{SERIALIZERS.map(&:inspect).join(', ')}"
     end
 
     # @return [Hash] Environment options.

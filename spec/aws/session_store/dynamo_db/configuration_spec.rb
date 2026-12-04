@@ -112,6 +112,35 @@ describe Aws::SessionStore::DynamoDB::Configuration do
     end
   end
 
+  describe ':serializer' do
+    it 'accepts a String from YAML' do
+      Tempfile.create('aws_dynamo_db_session_store.yml') do |f|
+        f << { 'serializer' => 'json_allow_marshal' }.to_yaml
+        f.rewind
+        cfg = Aws::SessionStore::DynamoDB::Configuration.new(config_file: f.path)
+        expect(cfg.serializer).to eq(:json_allow_marshal)
+      end
+    end
+
+    it 'accepts a String from ENV' do
+      ENV['AWS_DYNAMO_DB_SESSION_SERIALIZER'] = 'marshal'
+      cfg = Aws::SessionStore::DynamoDB::Configuration.new
+      expect(cfg.serializer).to eq(:marshal)
+    ensure
+      ENV.delete('AWS_DYNAMO_DB_SESSION_SERIALIZER')
+    end
+
+    it 'accepts a String in code' do
+      cfg = Aws::SessionStore::DynamoDB::Configuration.new(serializer: 'json')
+      expect(cfg.serializer).to eq(:json)
+    end
+
+    it 'raises on an unknown value' do
+      expect { Aws::SessionStore::DynamoDB::Configuration.new(serializer: 'yaml') }
+        .to raise_error(ArgumentError, /Invalid :serializer option "yaml"/)
+    end
+  end
+
   it 'raises an exception when wrong path for file' do
     config_path = 'Wrong path!'
     runtime_opts = { config_file: config_path }.merge(options)
