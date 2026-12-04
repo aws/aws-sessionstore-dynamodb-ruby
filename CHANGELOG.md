@@ -1,4 +1,4 @@
-Unreleased Changes
+4.0.1 (2026-12-04)
 ------------------
 
 * Issue - Fix `:serializer` configured through ENV or YAML. The value was kept as a String, which caused session data to be read back as empty. Unknown `:serializer` values now raise an `ArgumentError`.
