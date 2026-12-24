@@ -141,7 +141,8 @@ module Aws::SessionStore::DynamoDB
 
     def default_dynamo_db_client(options)
       dynamo_db_client = options[:dynamo_db_client] || Aws::DynamoDB::Client.new
-      dynamo_db_client.config.user_agent_frameworks << 'aws-sessionstore-dynamodb'
+      frameworks = dynamo_db_client.config.user_agent_frameworks
+      frameworks << 'aws-sessionstore-dynamodb' unless frameworks.include?('aws-sessionstore-dynamodb')
       dynamo_db_client
     end
 
