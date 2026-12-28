@@ -1,6 +1,8 @@
 Unreleased Changes
 ------------------
 
+* Issue - Avoid duplicate `aws-sessionstore-dynamodb` entries in client User-Agent framework lists.
+
 4.0.1 (2026-12-04)
 ------------------
 

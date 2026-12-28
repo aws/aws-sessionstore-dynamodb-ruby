@@ -141,6 +141,14 @@ describe Aws::SessionStore::DynamoDB::Configuration do
     end
   end
 
+  it 'adds its user agent framework once when reusing a client' do
+    2.times do
+      Aws::SessionStore::DynamoDB::Configuration.new(dynamo_db_client: client)
+    end
+
+    expect(client.config.user_agent_frameworks.count('aws-sessionstore-dynamodb')).to eq(1)
+  end
+
   it 'raises an exception when wrong path for file' do
     config_path = 'Wrong path!'
     runtime_opts = { config_file: config_path }.merge(options)
